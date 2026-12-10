@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+        content="LaunchReady QA website quality assessment dashboard.">
+
+    <title>Dashboard | LaunchReady QA</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="css/dashboard.css">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <a href="index.html" class="dashboard-logo">
+                <span class="logo-icon">
+                    <i data-lucide="rocket"></i>
+                </span>
+
+                <span>LaunchReady<span>QA</span></span>
+            </a>
+
+
+            <div class="sidebar-section">
+
+                <p class="sidebar-label">WORKSPACE</p>
+
+                <nav class="sidebar-nav">
+
+                    <a href="#overview" class="nav-link active">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>Overview</span>
+                    </a>
+
+                    <a href="#new-audit" class="nav-link">
+                        <i data-lucide="scan-search"></i>
+                        <span>New Website Audit</span>
+                    </a>
+
+                    <a href="#history" class="nav-link">
+                        <i data-lucide="history"></i>
+                        <span>Audit History</span>
+                    </a>
+
+                </nav>
+
+            </div>
+
+
+            <div class="sidebar-section">
+
+                <p class="sidebar-label">ANALYSIS</p>
+
+                <nav class="sidebar-nav">
+
+                    <a href="#categories" class="nav-link">
+                        <i data-lucide="gauge"></i>
+                        <span>Performance</span>
+                    </a>
+
+                    <a href="#categories" class="nav-link">
+                        <i data-lucide="accessibility"></i>
+                        <span>Accessibility</span>
+                    </a>
+
+                    <a href="#categories" class="nav-link">
+                        <i data-lucide="search"></i>
+                        <span>SEO</span>
+                    </a>
+
+                    <a href="#categories" class="nav-link">
+                        <i data-lucide="link"></i>
+                        <span>Functionality</span>
+                    </a>
+
+                    <a href="#categories" class="nav-link">
+                        <i data-lucide="monitor-smartphone"></i>
+                        <span>Responsiveness</span>
+                    </a>
+
+                    <a href="#categories" class="nav-link">
+                        <i data-lucide="shield-check"></i>
+                        <span>Security</span>
+                    </a>
+
+                </nav>
+
+            </div>
+
+
+            <div class="sidebar-bottom">
+
+                <a href="index.html" class="nav-link">
+                    <i data-lucide="house"></i>
+                    <span>Back to website</span>
+                </a>
+
+                <button type="button" class="nav-link logout-button" id="logoutButton">
+                    <i data-lucide="log-out"></i>
+                    <span>Log out</span>
+                </button>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+
+        <main class="dashboard-main">
+
+            <!-- TOP BAR -->
+
+            <header class="dashboard-topbar">
+
+                <div>
+                    <span class="breadcrumb">Workspace / Overview</span>
+                </div>
+
+                <div class="topbar-right">
+
+                    <div class="user-avatar" id="userAvatar">
+                        U
+                    </div>
+
+                    <div class="user-details">
+                        <span id="userName">Loading...</span>
+                        <small>LaunchReady QA User</small>
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- DASHBOARD CONTENT -->
+
+            <div class="dashboard-content" id="overview">
+
+                <!-- WELCOME -->
+
+                <section class="welcome-section">
+
+                    <div>
+
+                        <span class="section-tag">
+                            WEBSITE QUALITY CONTROL
+                        </span>
+
+                        <h1>
+                            Welcome back, <span id="welcomeName">there</span>!
+                        </h1>
+
+                        <p>
+                            Monitor your website quality, identify issues
+                            and prepare for a confident launch.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- WEBSITE AUDIT -->
+
+                <section class="audit-hero" id="new-audit">
+
+                    <div class="audit-hero-content">
+
+                        <div class="audit-icon">
+                            <i data-lucide="scan-search"></i>
+                        </div>
+
+                        <h2>Ready to test your website?</h2>
+
+                        <p>
+                            Enter your website URL to assess its quality
+                            across six important testing categories.
+                        </p>
+
+                        <form id="websiteAuditForm" class="audit-form">
+
+                            <div class="audit-input-wrapper">
+
+                                <i data-lucide="globe"></i>
+
+                                <input
+                                    type="url"
+                                    id="websiteUrl"
+                                    name="websiteUrl"
+                                    placeholder="https://example.com"
+                                    aria-label="Website URL"
+                                    required>
+
+                            </div>
+
+                            <button type="submit" id="startAuditButton" disabled>
+                                Start Audit
+                                <i data-lucide="arrow-right"></i>
+                            </button>
+
+                        </form>
+
+                        <small class="audit-note">
+                            <i data-lucide="info"></i>
+                            Website scanning will be enabled when the
+                            assessment engine is connected.
+                        </small>
+
+                    </div>
+
+                    <div class="audit-decoration">
+                        <i data-lucide="activity"></i>
+                    </div>
+
+                </section>
+
+
+                <!-- ASSESSMENT CATEGORIES -->
+
+                <section class="dashboard-section" id="categories">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <h2>Assessment categories</h2>
+
+                            <p>
+                                Six dimensions used to evaluate website quality.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="category-grid">
+
+                        <article class="category-card">
+
+                            <div class="category-icon performance">
+                                <i data-lucide="gauge"></i>
+                            </div>
+
+                            <h3>Performance</h3>
+
+                            <p>
+                                Evaluate loading speed and page performance.
+                            </p>
+
+                            <span class="category-status">Assessment module</span>
+
+                        </article>
+
+
+                        <article class="category-card">
+
+                            <div class="category-icon accessibility">
+                                <i data-lucide="accessibility"></i>
+                            </div>
+
+                            <h3>Accessibility</h3>
+
+                            <p>
+                                Identify accessibility issues using Axe-core.
+                            </p>
+
+                            <span class="category-status">Assessment module</span>
+
+                        </article>
+
+
+                        <article class="category-card">
+
+                            <div class="category-icon seo">
+                                <i data-lucide="search"></i>
+                            </div>
+
+                            <h3>SEO</h3>
+
+                            <p>
+                                Inspect search engine optimisation elements.
+                            </p>
+
+                            <span class="category-status">Assessment module</span>
+
+                        </article>
+
+
+                        <article class="category-card">
+
+                            <div class="category-icon functionality">
+                                <i data-lucide="link"></i>
+                            </div>
+
+                            <h3>Functionality</h3>
+
+                            <p>
+                                Detect broken links and common website issues.
+                            </p>
+
+                            <span class="category-status">Assessment module</span>
+
+                        </article>
+
+
+                        <article class="category-card">
+
+                            <div class="category-icon responsiveness">
+                                <i data-lucide="monitor-smartphone"></i>
+                            </div>
+
+                            <h3>Responsiveness</h3>
+
+                            <p>
+                                Evaluate website layouts across screen sizes.
+                            </p>
+
+                            <span class="category-status">Assessment module</span>
+
+                        </article>
+
+
+                        <article class="category-card">
+
+                            <div class="category-icon security">
+                                <i data-lucide="shield-check"></i>
+                            </div>
+
+                            <h3>Security</h3>
+
+                            <p>
+                                Check HTTPS, security headers and mixed content.
+                            </p>
+
+                            <span class="category-status">Assessment module</span>
+
+                        </article>
+
+                    </div>
+
+                </section>
+
+
+                <!-- AUDIT HISTORY -->
+
+                <section class="dashboard-section" id="history">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <h2>Recent website audits</h2>
+
+                            <p>
+                                Review your previous website assessments.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="empty-history">
+
+                        <div class="empty-history-icon">
+                            <i data-lucide="clipboard-list"></i>
+                        </div>
+
+                        <h3>No audits yet</h3>
+
+                        <p>
+                            Your website assessment history will appear here
+                            after you complete your first audit.
+                        </p>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+    <!-- Dashboard JavaScript -->
+    <script src="js/dashboard-auth.js"></script>
+
+    <script>
+        lucide.createIcons();
+    </script>
+
+</body>
+
+</html>
