@@ -2,7 +2,15 @@
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
-require("dotenv").config();
+require("dotenv").config({
+    path: require("node:path").join(__dirname, ".env")
+});
+console.log(
+    "MongoDB URI loaded:",
+    Boolean(process.env.MONGODB_URI)
+);
+
+const connectDB = require("./config/db");
 
 // Create Express application
 const app = express();
@@ -24,6 +32,15 @@ app.get("/api/test", (req, res) => {
 });
 
 // Start server
-app.listen(PORT, () => {
-    console.log(`LaunchReady QA running at http://localhost:${PORT}`);
+// Connect to MongoDB before starting the server
+connectDB().then(() => {
+
+    app.listen(PORT, () => {
+
+        console.log(
+            `LaunchReady QA running at http://localhost:${PORT}`
+        );
+
+    });
+
 });
