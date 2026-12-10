@@ -1,3 +1,40 @@
-PORT=3000
-NODE_ENV=development
-MONGODB_URI=mongodb+srv://starkchamunorwa2904_db_user:@star.95osxw5.mongodb.net/launchready_qa?retryWrites=true&w=majority
+// Import Mongoose
+const mongoose = require("mongoose");
+
+// Define the User Schema
+const userSchema = new mongoose.Schema({
+
+    // User's full name
+    fullName: {
+        type: String,
+        required: true,
+        trim: true,
+        minlength: 2,
+        maxlength: 80
+    },
+
+    // User's email address
+    email: {
+        type: String,
+        required: true,
+        unique: true,
+        lowercase: true,
+        trim: true,
+        match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Please enter a valid email"]
+    },
+
+    // Stores the hashed password, never the original password
+    passwordHash: {
+        type: String,
+        required: true,
+        select: false
+    }
+
+}, {
+    timestamps: true
+});
+
+// Create and export the User model
+const User = mongoose.model("User", userSchema);
+
+module.exports = User;
