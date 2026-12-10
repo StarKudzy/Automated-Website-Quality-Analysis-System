@@ -20,13 +20,34 @@ const userSchema = new mongoose.Schema({
         unique: true,
         lowercase: true,
         trim: true,
-        match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Please enter a valid email"]
+        match: [
+            /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/,
+            "Please enter a valid email"
+        ]
     },
 
-    // Stores the hashed password, never the original password
+    // Stores the hashed password
     passwordHash: {
         type: String,
         required: true,
+        select: false
+    },
+
+    // Email verification status
+    emailVerified: {
+        type: Boolean,
+        default: false
+    },
+
+    // Hashed email verification token
+    emailVerificationTokenHash: {
+        type: String,
+        select: false
+    },
+
+    // Verification token expiration
+    emailVerificationExpires: {
+        type: Date,
         select: false
     }
 

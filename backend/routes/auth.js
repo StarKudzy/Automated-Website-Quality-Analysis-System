@@ -1,15 +1,29 @@
+"use strict";
+
 // Import required packages
 const express = require("express");
 const bcrypt = require("bcrypt");
+const crypto = require("node:crypto");
 const { rateLimit } = require("express-rate-limit");
 
 // Import User model
 const User = require("../models/User");
 
+// Import email service
+const {
+    sendVerificationEmail
+} = require("../services/emailService");
+
 // Create Express router
 const router = express.Router();
 
-// Limit repeated authentication attempts
+// Verification token expires after 30 minutes
+const VERIFICATION_TOKEN_TTL = 30 * 60 * 1000;
+
+// =====================================
+// RATE LIMITERS
+// =====================================
+
 const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 10,
@@ -20,8 +34,55 @@ const authLimiter = rateLimit({
     }
 });
 
-// Helper function to create a user session
+const verificationLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 3,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        message: "Too many verification requests. Please try again later."
+    }
+});
+
+// =====================================
+// VERIFICATION TOKEN HELPERS
+// =====================================
+
+// Generate a secure random token
+const generateVerificationToken = () => {
+    return crypto.randomBytes(32).toString("hex");
+};
+
+// Hash token before storing it in MongoDB
+const hashVerificationToken = (token) => {
+    return crypto
+        .createHash("sha256")
+        .update(token)
+        .digest("hex");
+};
+
+// Generate and save a new verification token
+const createVerificationToken = async (user) => {
+    const token = generateVerificationToken();
+
+    user.emailVerificationTokenHash =
+        hashVerificationToken(token);
+
+    user.emailVerificationExpires = new Date(
+        Date.now() + VERIFICATION_TOKEN_TTL
+    );
+
+    await user.save();
+
+    return token;
+};
+
+// =====================================
+// SESSION HELPER
+// =====================================
+
 const createUserSession = async (req, userId) => {
+
     await new Promise((resolve, reject) => {
         req.session.regenerate((error) => {
             if (error) reject(error);
@@ -39,13 +100,15 @@ const createUserSession = async (req, userId) => {
     });
 };
 
-// ================================
+// =====================================
 // REGISTER
 // POST /api/auth/register
-// ================================
+// =====================================
 
 router.post("/register", authLimiter, async (req, res) => {
+
     try {
+
         const { fullName, email, password } = req.body || {};
 
         // Validate input types
@@ -70,8 +133,8 @@ router.post("/register", authLimiter, async (req, res) => {
             });
         }
 
-        // Validate email
-        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        // Validate email format
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
 
         if (!emailPattern.test(cleanEmail)) {
             return res.status(400).json({
@@ -89,7 +152,7 @@ router.post("/register", authLimiter, async (req, res) => {
             });
         }
 
-        // Check whether email already exists
+        // Check for existing account
         const existingUser = await User.findOne({
             email: cleanEmail
         });
@@ -100,30 +163,58 @@ router.post("/register", authLimiter, async (req, res) => {
             });
         }
 
-        // Hash password before storing it
+        // Hash password
         const passwordHash = await bcrypt.hash(password, 12);
 
-        // Create user in MongoDB
+        // Generate verification token
+        const verificationToken = generateVerificationToken();
+
+        // Create unverified account
         const user = await User.create({
+
             fullName: cleanName,
             email: cleanEmail,
-            passwordHash
+            passwordHash,
+
+            emailVerified: false,
+
+            emailVerificationTokenHash:
+                hashVerificationToken(verificationToken),
+
+            emailVerificationExpires: new Date(
+                Date.now() + VERIFICATION_TOKEN_TTL
+            )
+
         });
 
-        // Automatically log in the newly registered user
-        await createUserSession(req, user._id);
+        // Send verification email
+        try {
+
+            await sendVerificationEmail({
+                to: user.email,
+                fullName: user.fullName,
+                token: verificationToken
+            });
+
+        } catch (emailError) {
+
+            console.error(
+                "Verification email delivery failed:",
+                emailError.message
+            );
+
+            return res.status(503).json({
+                message: "Your account was created, but the verification email could not be sent. Please request another verification email."
+            });
+
+        }
 
         return res.status(201).json({
-            message: "Account created successfully.",
-            user: {
-                id: user._id,
-                fullName: user.fullName,
-                email: user.email
-            }
+            message: "Account created. Please check your email to verify your account."
         });
 
     } catch (error) {
-        // Handle duplicate email race conditions
+
         if (error.code === 11000) {
             return res.status(409).json({
                 message: "An account with this email already exists."
@@ -138,16 +229,148 @@ router.post("/register", authLimiter, async (req, res) => {
     }
 });
 
-// ================================
+// =====================================
+// VERIFY EMAIL
+// GET /api/auth/verify-email
+// =====================================
+
+router.get("/verify-email", verificationLimiter, async (req, res) => {
+
+    try {
+
+        const { token } = req.query;
+
+        if (
+            typeof token !== "string" ||
+            !/^[a-f0-9]{64}$/i.test(token)
+        ) {
+            return res.redirect("/register.html?verification=invalid");
+        }
+
+        const tokenHash = hashVerificationToken(token);
+
+        // Find account with matching, unexpired token
+        const user = await User.findOne({
+
+            emailVerificationTokenHash: tokenHash,
+
+            emailVerificationExpires: {
+                $gt: new Date()
+            }
+
+        }).select(
+            "+emailVerificationTokenHash +emailVerificationExpires"
+        );
+
+        if (!user) {
+            return res.redirect("/register.html?verification=invalid");
+        }
+
+        // Activate account
+        user.emailVerified = true;
+
+        // Remove used verification token
+        user.emailVerificationTokenHash = undefined;
+        user.emailVerificationExpires = undefined;
+
+        await user.save();
+
+        // Redirect user to login
+        return res.redirect("/login.html?verified=1");
+
+    } catch (error) {
+
+        console.error("Email verification error:", error.message);
+
+        return res.redirect("/register.html?verification=error");
+    }
+});
+
+// =====================================
+// RESEND VERIFICATION EMAIL
+// POST /api/auth/resend-verification
+// =====================================
+
+router.post(
+    "/resend-verification",
+    verificationLimiter,
+    async (req, res) => {
+
+        try {
+
+            const { email } = req.body || {};
+
+            if (typeof email !== "string") {
+                return res.status(400).json({
+                    message: "Please provide a valid email address."
+                });
+            }
+
+            const cleanEmail = email.trim().toLowerCase();
+
+            const user = await User.findOne({
+                email: cleanEmail
+            });
+
+            // Return the same response for existing and
+            // non-existing accounts to limit email enumeration.
+            const genericMessage =
+                "If your account requires verification, a verification email will be sent.";
+
+            if (!user || user.emailVerified) {
+                return res.status(200).json({
+                    message: genericMessage
+                });
+            }
+
+            // Generate a fresh token
+            const token = await createVerificationToken(user);
+
+            try {
+
+                await sendVerificationEmail({
+                    to: user.email,
+                    fullName: user.fullName,
+                    token
+                });
+
+            } catch (emailError) {
+
+                console.error(
+                    "Resend verification error:",
+                    emailError.message
+                );
+            }
+
+            return res.status(200).json({
+                message: genericMessage
+            });
+
+        } catch (error) {
+
+            console.error(
+                "Resend verification error:",
+                error.message
+            );
+
+            return res.status(500).json({
+                message: "Unable to process your request."
+            });
+        }
+    }
+);
+
+// =====================================
 // LOGIN
 // POST /api/auth/login
-// ================================
+// =====================================
 
 router.post("/login", authLimiter, async (req, res) => {
+
     try {
+
         const { email, password } = req.body || {};
 
-        // Validate input types
         if (
             typeof email !== "string" ||
             typeof password !== "string"
@@ -168,15 +391,25 @@ router.post("/login", authLimiter, async (req, res) => {
             });
         }
 
-        // Find user and retrieve password hash
+        // Retrieve password hash
         const user = await User.findOne({
             email: cleanEmail
         }).select("+passwordHash");
 
-        // Verify account and password
-        if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+        // Verify credentials
+        if (
+            !user ||
+            !(await bcrypt.compare(password, user.passwordHash))
+        ) {
             return res.status(401).json({
                 message: "Invalid email or password."
+            });
+        }
+
+        // Prevent unverified users from logging in
+        if (!user.emailVerified) {
+            return res.status(403).json({
+                message: "Please verify your email address before logging in."
             });
         }
 
@@ -193,6 +426,7 @@ router.post("/login", authLimiter, async (req, res) => {
         });
 
     } catch (error) {
+
         console.error("Login error:", error.message);
 
         return res.status(500).json({
@@ -201,13 +435,15 @@ router.post("/login", authLimiter, async (req, res) => {
     }
 });
 
-// ================================
+// =====================================
 // CHECK AUTHENTICATION
 // GET /api/auth/me
-// ================================
+// =====================================
 
 router.get("/me", async (req, res) => {
+
     try {
+
         if (!req.session.userId) {
             return res.status(200).json({
                 authenticated: false
@@ -215,9 +451,12 @@ router.get("/me", async (req, res) => {
         }
 
         const user = await User.findById(req.session.userId)
-            .select("fullName email createdAt");
+            .select("fullName email createdAt emailVerified");
 
-        if (!user) {
+        if (!user || !user.emailVerified) {
+
+            req.session.destroy(() => {});
+
             return res.status(200).json({
                 authenticated: false
             });
@@ -225,11 +464,19 @@ router.get("/me", async (req, res) => {
 
         return res.status(200).json({
             authenticated: true,
-            user
+            user: {
+                id: user._id,
+                fullName: user.fullName,
+                email: user.email
+            }
         });
 
     } catch (error) {
-        console.error("Authentication check error:", error.message);
+
+        console.error(
+            "Authentication check error:",
+            error.message
+        );
 
         return res.status(500).json({
             message: "Unable to verify authentication."
@@ -237,13 +484,15 @@ router.get("/me", async (req, res) => {
     }
 });
 
-// ================================
+// =====================================
 // LOGOUT
 // POST /api/auth/logout
-// ================================
+// =====================================
 
 router.post("/logout", (req, res) => {
+
     req.session.destroy((error) => {
+
         if (error) {
             return res.status(500).json({
                 message: "Unable to log out."
