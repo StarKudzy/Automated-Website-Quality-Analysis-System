@@ -61,6 +61,9 @@ app.use(session({
     }
 }));
 
+// Authentication routes
+app.use("/api/auth", require("./routes/auth"));
+
 // Test route
 app.get("/api/test", (req, res) => {
     res.json({
