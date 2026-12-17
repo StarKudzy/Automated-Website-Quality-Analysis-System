@@ -62,9 +62,9 @@ const inspectMixedContent = async (page) => {
         for (const [selector, elementType] of resourceSelectors) {
             document.querySelectorAll(selector).forEach((element) => {
                 const attribute =
-                    selector.includes("poster") ? "poster" :
                     selector.includes("data]") ? "data" :
-                    selector.includes("href") ? "href" : "src";
+                    selector.includes("href") ? "href" :
+                    selector.includes("poster") ? "poster" : "src";
 
                 addResource(
                     element.getAttribute(attribute),
@@ -100,7 +100,6 @@ const analyzeSecurity = async (page, response) => {
     }
 
     const pageUrl = page.url();
-
     const isHttps = pageUrl.startsWith("https://");
 
     // Retrieve actual HTTP response headers
@@ -127,9 +126,7 @@ const analyzeSecurity = async (page, response) => {
             message: "The website is not using HTTPS.",
             recommendation:
                 "Configure a valid TLS certificate and redirect HTTP traffic to HTTPS.",
-            details: {
-                pageUrl
-            }
+            details: { pageUrl }
         });
     }
 
@@ -145,7 +142,7 @@ const analyzeSecurity = async (page, response) => {
             severity: "medium",
             message: "The Strict-Transport-Security header is missing.",
             recommendation:
-                "Configure the Strict-Transport-Security header with an appropriate max-age value.",
+                "Configure Strict-Transport-Security with an appropriate max-age value.",
             details: null
         });
     }
@@ -162,33 +159,40 @@ const analyzeSecurity = async (page, response) => {
             severity: "medium",
             message: "The Content-Security-Policy header is missing.",
             recommendation:
-                "Configure a Content Security Policy to help restrict the sources from which the browser can load content.",
+                "Configure a Content Security Policy to restrict the sources from which the browser can load content.",
             details: null
         });
     }
 
     // X-Content-Type-Options check
-    const contentTypeOptionsPresent = hasHeader(
-        headers,
-        "x-content-type-options"
-    );
+    const contentTypeOptions = (
+        headers["x-content-type-options"] || ""
+    ).trim();
 
-    const contentTypeOptions =
-        headers["x-content-type-options"] || "";
+    const contentTypeOptionsPresent = Boolean(contentTypeOptions);
 
     const contentTypeOptionsValid =
-        contentTypeOptions.trim().toLowerCase() === "nosniff";
+        contentTypeOptions.toLowerCase() === "nosniff";
 
-    if (!contentTypeOptionsValid) {
+    if (!contentTypeOptionsPresent) {
         findings.push({
             id: "missing-content-type-options",
             severity: "medium",
-            message:
-                "The X-Content-Type-Options header is missing or incorrectly configured.",
+            message: "The X-Content-Type-Options header is missing.",
             recommendation:
-                'Set the X-Content-Type-Options header to "nosniff".',
+                'Set X-Content-Type-Options to "nosniff".',
+            details: null
+        });
+    } else if (!contentTypeOptionsValid) {
+        findings.push({
+            id: "invalid-content-type-options",
+            severity: "medium",
+            message:
+                "The X-Content-Type-Options header is incorrectly configured or duplicated.",
+            recommendation:
+                'Configure exactly one X-Content-Type-Options header with the value "nosniff".',
             details: {
-                currentValue: contentTypeOptions || null
+                currentValue: contentTypeOptions
             }
         });
     }
@@ -228,11 +232,6 @@ const analyzeSecurity = async (page, response) => {
     }
 
     // Clickjacking protection
-    const xFrameOptionsPresent = hasHeader(
-        headers,
-        "x-frame-options"
-    );
-
     const xFrameOptions = (
         headers["x-frame-options"] || ""
     ).trim().toLowerCase();
@@ -264,31 +263,43 @@ const analyzeSecurity = async (page, response) => {
             id: "mixed-content",
             severity: "high",
             message:
-                `${mixedContent.resources.length} insecure HTTP resource(s) were detected on an HTTPS page.`,
+                `${mixedContent.resources.length} insecure HTTP resource(s) were detected.`,
             recommendation:
-                "Load all page resources over HTTPS to prevent insecure content from being requested.",
+                "Load all page resources over HTTPS.",
             details: mixedContent.resources
         });
     }
 
-    // Security header summary
-    const securityHeaders = {
+    // Track security header presence
+    const headerPresence = {
         strictTransportSecurity: hstsPresent,
         contentSecurityPolicy: cspPresent,
-        xContentTypeOptions:
-            contentTypeOptionsPresent && contentTypeOptionsValid,
+        xContentTypeOptions: contentTypeOptionsPresent,
         referrerPolicy: referrerPolicyPresent,
         permissionsPolicy: permissionsPolicyPresent,
         clickjackingProtection: frameProtectionPresent
     };
 
-    const totalHeaders = Object.keys(securityHeaders).length;
+    // Track whether security checks pass
+    const securityHeaders = {
+        strictTransportSecurity: isHttps ? hstsPresent : null,
+        contentSecurityPolicy: cspPresent,
+        xContentTypeOptions: contentTypeOptionsValid,
+        referrerPolicy: referrerPolicyPresent,
+        permissionsPolicy: permissionsPolicyPresent,
+        clickjackingProtection: frameProtectionPresent
+    };
+
+    const totalHeaders = Object.keys(headerPresence).length;
 
     const presentHeaders = Object.values(
-        securityHeaders
+        headerPresence
     ).filter(Boolean).length;
 
     const missingHeaders = totalHeaders - presentHeaders;
+
+    const invalidHeaders =
+        contentTypeOptionsPresent && !contentTypeOptionsValid ? 1 : 0;
 
     return {
         category: "security",
@@ -301,6 +312,7 @@ const analyzeSecurity = async (page, response) => {
             totalSecurityHeadersChecked: totalHeaders,
             presentSecurityHeaders: presentHeaders,
             missingSecurityHeaders: missingHeaders,
+            invalidSecurityHeaders: invalidHeaders,
             totalFindings: findings.length
         },
 
