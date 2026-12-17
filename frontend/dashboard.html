@@ -21,6 +21,8 @@
     <!-- Dashboard CSS -->
     <link rel="stylesheet" href="css/dashboard.css">
 
+    <link rel="stylesheet" href="css/report.css">
+
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 </head>
@@ -40,7 +42,6 @@
 
                 <span>LaunchReady<span>QA</span></span>
             </a>
-
 
             <div class="sidebar-section">
 
@@ -66,7 +67,6 @@
                 </nav>
 
             </div>
-
 
             <div class="sidebar-section">
 
@@ -108,7 +108,6 @@
 
             </div>
 
-
             <div class="sidebar-bottom">
 
                 <a href="index.html" class="nav-link">
@@ -116,9 +115,14 @@
                     <span>Back to website</span>
                 </a>
 
-                <button type="button" class="nav-link logout-button" id="logoutButton">
+                <button
+                    type="button"
+                    class="nav-link logout-button"
+                    id="logoutButton">
+
                     <i data-lucide="log-out"></i>
                     <span>Log out</span>
+
                 </button>
 
             </div>
@@ -135,7 +139,9 @@
             <header class="dashboard-topbar">
 
                 <div>
-                    <span class="breadcrumb">Workspace / Overview</span>
+                    <span class="breadcrumb">
+                        Workspace / Overview
+                    </span>
                 </div>
 
                 <div class="topbar-right">
@@ -158,6 +164,7 @@
 
             <div class="dashboard-content" id="overview">
 
+
                 <!-- WELCOME -->
 
                 <section class="welcome-section">
@@ -169,7 +176,8 @@
                         </span>
 
                         <h1>
-                            Welcome back, <span id="welcomeName">there</span>!
+                            Welcome back,
+                            <span id="welcomeName">there</span>!
                         </h1>
 
                         <p>
@@ -211,21 +219,31 @@
                                     name="websiteUrl"
                                     placeholder="https://example.com"
                                     aria-label="Website URL"
+                                    aria-describedby="auditMessage"
+                                    autocomplete="url"
                                     required>
 
                             </div>
 
-                            <button type="submit" id="startAuditButton" disabled>
-                                Start Audit
+                            <button
+                                type="submit"
+                                id="startAuditButton">
+
+                                <span id="auditButtonText">
+                                    Start Audit
+                                </span>
+
                                 <i data-lucide="arrow-right"></i>
+
                             </button>
 
                         </form>
 
                         <small class="audit-note">
                             <i data-lucide="info"></i>
-                            Website scanning will be enabled when the
-                            assessment engine is connected.
+
+                            Your website will be assessed across six
+                            automated quality categories.
                         </small>
 
                     </div>
@@ -244,11 +262,13 @@
                     <div class="section-heading">
 
                         <div>
+
                             <h2>Assessment categories</h2>
 
                             <p>
                                 Six dimensions used to evaluate website quality.
                             </p>
+
                         </div>
 
                     </div>
@@ -268,7 +288,9 @@
                                 Evaluate loading speed and page performance.
                             </p>
 
-                            <span class="category-status">Assessment module</span>
+                            <span class="category-status">
+                                Browser performance metrics
+                            </span>
 
                         </article>
 
@@ -285,7 +307,9 @@
                                 Identify accessibility issues using Axe-core.
                             </p>
 
-                            <span class="category-status">Assessment module</span>
+                            <span class="category-status">
+                                WCAG accessibility checks
+                            </span>
 
                         </article>
 
@@ -302,7 +326,9 @@
                                 Inspect search engine optimisation elements.
                             </p>
 
-                            <span class="category-status">Assessment module</span>
+                            <span class="category-status">
+                                Search optimisation checks
+                            </span>
 
                         </article>
 
@@ -319,7 +345,9 @@
                                 Detect broken links and common website issues.
                             </p>
 
-                            <span class="category-status">Assessment module</span>
+                            <span class="category-status">
+                                Link and resource checks
+                            </span>
 
                         </article>
 
@@ -336,7 +364,9 @@
                                 Evaluate website layouts across screen sizes.
                             </p>
 
-                            <span class="category-status">Assessment module</span>
+                            <span class="category-status">
+                                Multi-viewport testing
+                            </span>
 
                         </article>
 
@@ -353,7 +383,9 @@
                                 Check HTTPS, security headers and mixed content.
                             </p>
 
-                            <span class="category-status">Assessment module</span>
+                            <span class="category-status">
+                                Security configuration checks
+                            </span>
 
                         </article>
 
@@ -364,22 +396,31 @@
 
                 <!-- AUDIT HISTORY -->
 
-                <section class="dashboard-section" id="history">
+                <section
+                    class="dashboard-section"
+                    id="history">
 
                     <div class="section-heading">
 
                         <div>
+
                             <h2>Recent website audits</h2>
 
                             <p>
                                 Review your previous website assessments.
                             </p>
+
                         </div>
 
                     </div>
 
 
-                    <div class="empty-history">
+                    <!-- EMPTY HISTORY -->
+
+                    <div
+                        class="empty-history"
+                        id="historyEmpty"
+                        hidden>
 
                         <div class="empty-history-icon">
                             <i data-lucide="clipboard-list"></i>
@@ -394,6 +435,7 @@
 
                     </div>
 
+
                 </section>
 
             </div>
@@ -403,12 +445,15 @@
     </div>
 
 
-    <!-- Dashboard JavaScript -->
-    <script src="js/dashboard-auth.js"></script>
+   <!-- Dashboard scripts: load each file only once -->
+<script src="js/dashboard-auth.js"></script>
+<script src="js/report-renderer.js"></script>
+<script src="js/category-info.js"></script>
+<script src="js/dashboard-app.js"></script>
 
-    <script>
-        lucide.createIcons();
-    </script>
+<script>
+    lucide.createIcons();
+</script>
 
 </body>
 

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+        content="Log in to your LaunchReady QA account and evaluate your website before launch.">
+
+    <title>Log In | LaunchReady QA</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Authentication Styles -->
+    <link rel="stylesheet" href="css/auth.css">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <main class="auth-page">
+
+        <div class="auth-container">
+
+            <!-- LEFT BRANDING SECTION -->
+
+            <section class="auth-brand-panel">
+
+                <a href="index.html" class="auth-logo">
+
+                    <span class="auth-logo-icon">
+                        <i data-lucide="rocket"></i>
+                    </span>
+
+                    <span>
+                        LaunchReady<span>QA</span>
+                    </span>
+
+                </a>
+
+                <div class="brand-content">
+
+                    <span class="brand-tag">
+                        YOUR WEBSITE. READY FOR LAUNCH.
+                    </span>
+
+                    <h1>
+                        Build better.
+                        <span>Test smarter.</span>
+                        Launch confidently.
+                    </h1>
+
+                    <p>
+                        One platform to evaluate your website's quality
+                        across performance, accessibility, SEO,
+                        functionality, responsiveness and security.
+                    </p>
+
+                    <div class="brand-features">
+
+                        <div class="brand-feature">
+                            <i data-lucide="gauge"></i>
+                            <span>Performance insights</span>
+                        </div>
+
+                        <div class="brand-feature">
+                            <i data-lucide="accessibility"></i>
+                            <span>Accessibility testing</span>
+                        </div>
+
+                        <div class="brand-feature">
+                            <i data-lucide="shield-check"></i>
+                            <span>Website quality checks</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="brand-footer">
+                    © 2026 LaunchReady QA. All rights reserved.
+                </div>
+
+            </section>
+
+
+            <!-- RIGHT LOGIN SECTION -->
+
+            <section class="auth-form-panel">
+
+                <div class="auth-form-wrapper">
+
+                    <!-- Mobile Logo -->
+
+                    <div class="mobile-logo">
+
+                        <a href="index.html" class="auth-logo">
+
+                            <span class="auth-logo-icon">
+                                <i data-lucide="rocket"></i>
+                            </span>
+
+                            <span>
+                                LaunchReady<span>QA</span>
+                            </span>
+
+                        </a>
+
+                    </div>
+
+
+                    <!-- Login Heading -->
+
+                    <div class="form-heading">
+
+                        <span class="form-tag">
+                            WELCOME BACK
+                        </span>
+
+                        <h2>Log in to your account</h2>
+
+                        <p>
+                            Continue preparing your websites for a
+                            successful launch.
+                        </p>
+
+                    </div>
+
+
+                    <!-- Login Form -->
+
+                    <form id="loginForm">
+
+                        <!-- Email -->
+
+                        <div class="form-group">
+
+                            <label for="email">
+                                Email address
+                            </label>
+
+                            <div class="input-wrapper">
+
+                                <i data-lucide="mail"></i>
+
+                                <input
+                                    type="email"
+                                    id="email"
+                                    name="email"
+                                    placeholder="you@example.com"
+                                    autocomplete="username"
+                                    required>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Password -->
+
+                        <div class="form-group">
+
+                            <label for="password">
+                                Password
+                            </label>
+
+                            <div class="input-wrapper">
+
+                                <i data-lucide="lock"></i>
+
+                                <input
+                                    type="password"
+                                    id="password"
+                                    name="password"
+                                    placeholder="Enter your password"
+                                    autocomplete="current-password"
+                                    required>
+
+                                <button
+                                    type="button"
+                                    class="password-toggle"
+                                    data-password-toggle="password"
+                                    aria-label="Show password">
+
+                                    <i data-lucide="eye"></i>
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Feedback Message -->
+
+                        <div
+                            id="loginMessage"
+                            class="form-message"
+                            role="alert"
+                            aria-live="polite">
+                        </div>
+
+
+                        <!-- Submit Button -->
+
+                        <button
+                            type="submit"
+                            class="auth-submit-btn"
+                            id="loginButton">
+
+                            <span>Log In</span>
+
+                            <i data-lucide="arrow-right"></i>
+
+                        </button>
+
+                    </form>
+
+
+                    <!-- Registration Link -->
+
+                    <div class="auth-switch">
+
+                        Don't have an account?
+
+                        <a href="register.html">
+                            Create account
+                        </a>
+
+                    </div>
+
+
+                    <!-- Homepage Link -->
+
+                    <div class="auth-bottom-link">
+
+                        <a href="index.html">
+                            <i data-lucide="arrow-left"></i>
+                            Back to homepage
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+
+    <!-- Login JavaScript -->
+    <script src="js/login.js"></script>
+
+    <script>
+        lucide.createIcons();
+    </script>
+
+</body>
+
+</html>
